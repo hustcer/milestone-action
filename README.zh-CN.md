@@ -10,7 +10,17 @@
 
 ## 使用方法
 
-自动为已合并的 PR 或为已合并修复PR的关闭 issue 添加里程碑：
+### 自动绑定里程碑
+
+将下方示例保存为 `.github/workflows/milestone.yml`，用于给已合并的 PR 及其修复的已关闭 Issue 绑定里程碑。
+
+自 2026 年 12 月 2 日起，GitHub 默认阻止公开仓库通过 `pull_request_target` 触发工作流。这个事件使用目标仓库的凭据运行，因此可以更新来自 fork 的 PR。请将此工作流用于更新里程碑，避免检出或执行 PR 分支中的代码。 [GitHub 公告](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/) · [GitHub 安全指南](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+
+公开仓库的管理员可按以下步骤为此工作流放行。
+
+1. 打开仓库的 **Settings → Actions → Policies**，新建一条 Actions 策略，将执行状态设为 **Active**。
+2. 在工作流匹配范围中，仅包含 `.github/workflows/milestone.yml`。如果使用了其他文件名，请填写实际路径。
+3. 在 **Restrict events** 中同时允许 `pull_request_target` 和 `issues`，然后保存策略。事件白名单必须包含 `issues`，工作流才能继续响应 `issues: closed`。 [GitHub 工作流执行策略配置指南](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
 
 ```yaml
 name: Milestone Action
@@ -47,6 +57,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+### 创建、关闭和删除里程碑
 
 通过标题、描述和截止日期创建里程碑：
 

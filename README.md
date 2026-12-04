@@ -12,7 +12,17 @@
 
 ## Usage
 
-Automatically associate milestones with merged PRs or closed issues that have a merged PR fix:
+### Automatically assign milestones
+
+Save the example below as `.github/workflows/milestone.yml` to assign milestones to merged PRs and to closed issues fixed by a merged PR.
+
+Since December 2, 2026, GitHub has blocked `pull_request_target` by default in public repositories. This event runs with the base repository's credentials, which let the workflow update PRs from forks. Keep this workflow focused on milestone updates and avoid checking out or running code from PR branches. [GitHub announcement](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/) · [GitHub security guide](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+
+In a public repository, a repository administrator can follow these steps to allow the event for this workflow.
+
+1. Open **Settings → Actions → Policies** and create an Actions policy with enforcement set to **Active**.
+2. In the workflow targeting settings, include only `.github/workflows/milestone.yml`. If you saved the workflow under a different name, use that path.
+3. Under **Restrict events**, allow both `pull_request_target` and `issues`, then save the policy. The event allowlist needs `issues` to keep the `issues: closed` trigger working. [GitHub's workflow execution policy setup guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
 
 ```yaml
 name: Milestone Action
@@ -49,6 +59,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+### Create, close, and delete milestones
 
 Create milestone by title, description and due date:
 
